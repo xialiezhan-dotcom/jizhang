@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>记账</title>
-<meta name="claude:search" content="一个简洁的手机记账页面，给外卖众包骑手用。最上面是账本，显示所选日期范围的收入减支出；下面是项目，一个按钮批量记账；顶部右侧进入独立日历历史界面；最底部折叠的设置里管理每月固定项目和备份。">
+<meta name="claude:search" content="一个简洁的手机记账页面，给外卖众包骑手用。最上面是账本，显示所选日期范围的收入减支出；下面是项目，一个按钮批量记账；顶部右侧进入独立日历历史界面并支持补记；最底部折叠的设置里管理每月固定项目和备份。">
 <style>
-:root{--bg:#eef1f5;--card:#fff;--ink:#16233a;--sub:#5d6b82;--line:#dbe1ea;--accent:#f2a900;--aink:#2a1d00;--good:#12805c;--bad:#c2410c;--cal-hi:#dbeafe;--cal-ink:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a28;--card:#1b2538;--ink:#e8edf6;--sub:#9aa7bd;--line:#2c3850;--accent:#f2b72a;--good:#3ccf9b;--bad:#ff9a62;--cal-hi:#1e3a5f;--cal-ink:#60a5fa;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121a28;--card:#1b2538;--ink:#e8edf6;--sub:#9aa7bd;--line:#2c3850;--accent:#f2b72a;--good:#3ccf9b;--bad:#ff9a62;--cal-hi:#1e3a5f;--cal-ink:#60a5fa;color-scheme:dark}
+:root{--bg:#eef1f5;--card:#fff;--ink:#16233a;--sub:#5d6b82;--line:#dbe1ea;--accent:#f2a900;--aink:#2a1d00;--good:#15803d;--bad:#dc2626;--cal-hi:#e6eef8;--cal-ink:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a28;--card:#1b2538;--ink:#e8edf6;--sub:#9aa7bd;--line:#2c3850;--accent:#f2b72a;--good:#4ade80;--bad:#f87171;--cal-hi:#223047;--cal-ink:#60a5fa;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a28;--card:#1b2538;--ink:#e8edf6;--sub:#9aa7bd;--line:#2c3850;--accent:#f2b72a;--good:#4ade80;--bad:#f87171;--cal-hi:#223047;--cal-ink:#60a5fa;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -18,7 +18,8 @@ main{max-width:480px;margin:0 auto;padding:16px 16px 48px}
 .ttl{flex:1;min-width:0;font-size:22px;font-weight:700;border:0;background:transparent;padding:4px 0;margin:0;color:var(--ink)}
 .hbtn{font-size:14px;padding:6px 12px;color:var(--sub);flex:none}
 h2{font-size:16px;margin:0}h3{font-size:14px;margin:16px 0 4px;color:var(--sub);font-weight:600}
-.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.hacts{display:flex;align-items:center;gap:6px;flex:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
@@ -26,7 +27,7 @@ input,select{font:inherit;width:100%;padding:9px 10px;border-radius:10px;border:
 .hl{font-size:14px;color:var(--sub)}
 .chips{display:flex;gap:8px;margin:8px 0 10px}.chips button{padding:5px 14px;font-size:14px}.chips .on{background:var(--accent);color:var(--aink);border-color:var(--accent);font-weight:700}
 .big{font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1.15;margin:0;font-variant-numeric:tabular-nums}
-.pos{color:var(--good)}.neg{color:var(--bad)}
+.pos{color:var(--good)!important}.neg{color:var(--bad)!important}
 .rw{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
 .rw .t{flex:1;min-width:0;overflow-wrap:anywhere}.rw small{display:block;color:var(--sub);font-size:13px}
 .rw b{font-variant-numeric:tabular-nums}
@@ -37,7 +38,8 @@ input,select{font:inherit;width:100%;padding:9px 10px;border-radius:10px;border:
 .it .ln.one{grid-template-columns:70px 100px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .go{background:var(--accent);color:var(--aink);border-color:var(--accent);font-weight:700;width:100%;padding:11px;margin-top:8px}
-.ghost{padding:4px 10px;font-size:13px;color:var(--sub);white-space:nowrap}.warn{color:var(--bad);border-color:var(--bad)}
+.ghost{padding:4px 9px;font-size:13px;color:var(--sub);white-space:nowrap}.warn{color:var(--bad);border-color:var(--bad)}
+.bfbtn{color:var(--cal-ink);border-color:var(--cal-ink)}
 em{font-style:normal;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;white-space:nowrap}
 .chk{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}.chk input{width:auto}
 .note{font-size:13px;color:var(--sub);margin:8px 0 0;min-height:1.4em}
@@ -49,9 +51,14 @@ summary{cursor:pointer;color:var(--sub);font-size:15px;padding:10px 0}
 textarea{font:inherit;font-size:12px;width:100%;height:70px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:8px}
 .sp{display:flex;gap:8px}.sp button{flex:1}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
-.sheetbox{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sheetbox{background:var(--card);width:100%;max-width:480px;max-height:86vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .rg{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:16px 0 8px;text-align:center;color:var(--sub)}
 .rg input{text-align:center}
+.bffold{border:1px solid var(--line);border-radius:10px;padding:2px 12px;margin-bottom:10px;background:var(--bg)}
+.bffold summary{font-size:14px;padding:8px 0}
+.bffold input{background:var(--card)}
+.bfcustom{display:grid;gap:8px}
+.bfcustom .row1{display:grid;grid-template-columns:1fr 92px;gap:8px}
 
 /* 历史日历界面 */
 .hbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -64,9 +71,9 @@ textarea{font:inherit;font-size:12px;width:100%;height:70px;padding:8px;border-r
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .day{border:1.5px solid transparent;background:var(--bg);border-radius:10px;padding:6px 2px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .day .dn{font-size:15px;font-weight:600;line-height:1.2}
-.day .sub{font-size:10px;line-height:1.2;color:var(--sub);text-align:center;word-break:break-all}
+.day .sub{font-size:10px;line-height:1.25;color:var(--sub);text-align:center;word-break:break-all}
 .day.has{background:var(--cal-hi)}
-.day.has .sub{color:var(--cal-ink);font-weight:500}
+.day.has .sub{font-weight:600}
 .day.sel{border-color:var(--cal-ink);box-shadow:0 0 0 1px var(--cal-ink)}
 .day.tod .dn{color:var(--cal-ink)}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-radius:10px;padding:3px;margin:14px auto 10px;max-width:280px}
@@ -147,7 +154,10 @@ textarea{font:inherit;font-size:12px;width:100%;height:70px;padding:8px;border-r
   <div class="card">
     <div class="head" style="margin-bottom:10px">
       <h2 id="histTitle">历史</h2>
-      <button class="ghost" id="clearDay" hidden>查看整月</button>
+      <div class="hacts">
+        <button class="ghost bfbtn" id="bfOpen" hidden>+ 补记这天</button>
+        <button class="ghost" id="clearDay" hidden>查看整月</button>
+      </div>
     </div>
     <div class="sum" id="sum"></div>
     <div id="hist"></div>
@@ -161,6 +171,25 @@ textarea{font:inherit;font-size:12px;width:100%;height:70px;padding:8px;border-r
     <div class="rg"><input type="date" id="cf" aria-label="开始日期"><span>—</span><input type="date" id="ct" aria-label="结束日期"></div>
     <p class="note" id="pmsg"></p>
     <div class="g2" style="margin-top:12px"><button id="cc">取消</button><button class="go" id="cok" style="margin-top:0">确认</button></div>
+  </div>
+</div>
+
+<div class="mask" id="bfSheet" hidden>
+  <div class="sheetbox" role="dialog" aria-label="补记">
+    <h2 id="bfTitle" style="text-align:center;margin-bottom:10px">补记</h2>
+    <details class="bffold" id="bfFold">
+      <summary>原有项目</summary>
+      <div id="bfRows"></div>
+    </details>
+    <div class="bfcustom">
+      <div class="row1">
+        <input id="bfCNote" placeholder="自定义备注" aria-label="自定义备注">
+        <select id="bfCKind" aria-label="收入还是支出"><option value="out">支出</option><option value="in">收入</option></select>
+      </div>
+      <input id="bfCAmt" type="number" inputmode="decimal" placeholder="金额" aria-label="自定义金额">
+    </div>
+    <p class="note" id="bfmsg"></p>
+    <div class="g2" style="margin-top:12px"><button id="bfCancel">取消</button><button class="go" id="bfOk" style="margin-top:0">确认</button></div>
   </div>
 </div>
 
@@ -237,11 +266,11 @@ const confirmBtn=(label,fn,aria)=>{
 
 function renderBook(){
   const es=entriesFor(V.from,V.to,true);
-  const net=sum(es.filter(e=>e.kind==='in').map(e=>e.amt))-sum(es.filter(e=>e.kind==='out').map(e=>e.amt));
+  const net=rd(sum(es.filter(e=>e.kind==='in').map(e=>e.amt))-sum(es.filter(e=>e.kind==='out').map(e=>e.amt)));
   $('today').textContent=today();
   $('chips').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));
   $('hl').textContent=MODE==='month'?'本月账本':MODE==='d30'?'近 30 天账本':V.from+' 至 '+V.to+' 账本';
-  const n=$('net');n.textContent=(net<0?'-':'')+money(rd(Math.abs(net)));n.className='big '+(net<0?'neg':'pos');
+  const n=$('net');n.textContent=(net<0?'-':'')+money(Math.abs(net));n.className='big '+(net>0?'pos':net<0?'neg':'');
 }
 
 function renderCal(){
@@ -257,7 +286,6 @@ function renderCal(){
   const mNet=rd(mIn-mOut);
   $('msum').textContent='月收入:'+mIn.toFixed(2)+', 月支出:'+mOut.toFixed(2)+', 月结余:'+mNet.toFixed(2);
 
-  // 按天统计
   const byDay={};
   S.recs.forEach(x=>{
     if(x.scope==='day'&&x.date&&x.date.slice(0,7)===HIST_YM){
@@ -273,24 +301,27 @@ function renderCal(){
   for(let d=1;d<=days;d++){
     const ds=HIST_YM+'-'+pad(d);
     const st=byDay[ds];
-    const lines=[];
+    const items=[];
     if(st){
       if(CAL_MODE==='both'){
-        if(st.out>0)lines.push('-'+shortN(st.out));
-        if(st.in>0)lines.push('+'+shortN(st.in));
+        if(st.out>0)items.push({txt:'-'+shortN(st.out),cls:'neg'});
+        if(st.in>0)items.push({txt:'+'+shortN(st.in),cls:'pos'});
       }else if(CAL_MODE==='net'){
         const nt=rd(st.in-st.out);
-        lines.push((nt>0?'+':'')+shortN(nt));
+        items.push({txt:(nt>0?'+':'')+shortN(nt),cls:nt>0?'pos':nt<0?'neg':''});
       }else if(CAL_MODE==='in'&&st.in>0){
-        lines.push('+'+shortN(st.in));
+        items.push({txt:'+'+shortN(st.in),cls:'pos'});
       }else if(CAL_MODE==='out'&&st.out>0){
-        lines.push('-'+shortN(st.out));
+        items.push({txt:'-'+shortN(st.out),cls:'neg'});
       }
     }
-    const has=lines.length>0;
+    const has=items.length>0;
     const sub=h('div',{class:'sub'});
     if(has){
-      lines.forEach((t,idx)=>{if(idx)sub.append(h('br'));sub.append(t)});
+      items.forEach((it,idx)=>{
+        if(idx)sub.append(h('br'));
+        sub.append(h('span',{class:it.cls,textContent:it.txt}));
+      });
     }else{
       sub.textContent=lunarDay(y,m,d);
     }
@@ -304,12 +335,13 @@ function renderHistList(){
   const mv=monthV(HIST_YM);
   const es=SEL_DAY?entriesFor(SEL_DAY,SEL_DAY,false):entriesFor(mv.from,mv.to,true);
   $('histTitle').textContent=SEL_DAY?(+SEL_DAY.slice(5,7))+'月'+(+SEL_DAY.slice(8,10))+'日 历史':'历史';
+  $('bfOpen').hidden=!SEL_DAY;
   $('clearDay').hidden=!SEL_DAY;
 
   const sm=$('sum');sm.innerHTML='';
   ['in','out'].forEach(k=>{
     const g={};es.filter(e=>e.kind===k).forEach(e=>{g[e.name]=(g[e.name]||0)+e.amt});
-    Object.keys(g).forEach(n=>sm.append(h('div',{class:'rw'},h('div',{class:'t'},n+' 合计'),h('b',{class:k==='in'?'pos':'',textContent:sgn(rd(g[n]),k)}))));
+    Object.keys(g).forEach(n=>sm.append(h('div',{class:'rw'},h('div',{class:'t'},n+' 合计'),h('b',{class:k==='in'?'pos':'neg',textContent:sgn(rd(g[n]),k)}))));
   });
   const hist=$('hist');hist.innerHTML='';
   const srt=(a,b)=>a.d<b.d?1:a.d>b.d?-1:0;
@@ -318,7 +350,7 @@ function renderHistList(){
   mo.concat(dy).forEach(e=>{
     const lab=e.scope==='day'?(+e.d.slice(5,7))+'/'+(+e.d.slice(8,10)):(e.scope==='fixed'?'每月':'整月');
     const btn=e.scope==='fixed'?confirmBtn('停止',()=>{stopFixed(e.item,e.m);save();render()},'从'+e.m+'起停止'+e.name):confirmBtn('删除',()=>{S.recs=S.recs.filter(x=>x.id!==e.rec.id);save();render()},'删除'+e.name);
-    hist.append(h('div',{class:'rw'},h('span',{class:'d',textContent:lab}),h('div',{class:'t'},e.name,e.scope==='fixed'?h('em',{textContent:'固定'}):null,e.note?h('small',{textContent:e.note}):null),h('b',{class:e.kind==='in'?'pos':'',textContent:sgn(e.amt,e.kind)}),btn));
+    hist.append(h('div',{class:'rw'},h('span',{class:'d',textContent:lab}),h('div',{class:'t'},e.name,e.scope==='fixed'?h('em',{textContent:'固定'}):null,e.note?h('small',{textContent:e.note}):null),h('b',{class:e.kind==='in'?'pos':'neg',textContent:sgn(e.amt,e.kind)}),btn));
   });
 }
 
@@ -342,20 +374,25 @@ function renderSettings(){
   nl.forEach(it=>box.append(h('div',{class:'rw'},nameInput(it),h('em',{textContent:it.kind==='in'?'收入':'支出'}),h('label',{class:'chk'},h('input',{type:'checkbox',checked:!!it.note,on:{change:e=>{it.note=e.target.checked;save();renderRows()}}}),'备注'),confirmBtn('删除',()=>{S.items=S.items.filter(x=>x.id!==it.id);save();render()},'删除'+it.name))));
 }
 
-function renderRows(){
-  const rows=$('rows'),old={};
-  rows.querySelectorAll('.it').forEach(r=>{old[r.dataset.id]={a:r.querySelector('.a').value,n:(r.querySelector('.n')||{}).value||''}});
-  rows.innerHTML='';
+function buildItemRows(container,oldMap){
+  container.innerHTML='';
   const list=S.items.filter(i=>!i.fixed);
-  if(!list.length)rows.append(h('p',{class:'note',textContent:'点右上角“+ 添加”，建第一个项目。'}));
   list.forEach(it=>{
-    const o=old[it.id]||{a:'',n:''};
+    const o=(oldMap&&oldMap[it.id])||{a:'',n:''};
     const kids=[h('b',{textContent:it.name,style:'overflow-wrap:anywhere'}),h('input',{class:'a',type:'number',inputMode:'decimal',placeholder:'金额',value:o.a,aria:it.name+'金额'})];
     if(it.note)kids.push(h('input',{class:'n',placeholder:'备注',value:o.n,aria:it.name+'备注'}));
     const row=h('div',{class:'it'},h('div',{class:'ln'+(it.note?'':' one')},kids));
-    row.dataset.id=it.id;rows.append(row);
+    row.dataset.id=it.id;container.append(row);
   });
-  $('go').hidden=!list.length;
+  return list.length;
+}
+
+function renderRows(){
+  const rows=$('rows'),old={};
+  rows.querySelectorAll('.it').forEach(r=>{old[r.dataset.id]={a:r.querySelector('.a').value,n:(r.querySelector('.n')||{}).value||''}});
+  const count=buildItemRows(rows,old);
+  if(!count)rows.append(h('p',{class:'note',textContent:'点右上角“+ 添加”，建第一个项目。'}));
+  $('go').hidden=!count;
 }
 
 function render(){
@@ -363,6 +400,66 @@ function render(){
   renderBook();renderRows();renderSettings();
   if(!$('v-hist').hidden)renderHistView();
 }
+
+// 历史内弹窗补记（原有项目折叠 + 下面两行自定义）
+$('bfOpen').onclick=()=>{
+  if(!SEL_DAY)return;
+  $('bfTitle').textContent='补记 '+(+SEL_DAY.slice(5,7))+'月'+(+SEL_DAY.slice(8,10))+'日';
+  const cnt=buildItemRows($('bfRows'),null);
+  $('bfFold').hidden=!cnt;
+  $('bfFold').open=false;
+  $('bfCNote').value='';
+  $('bfCKind').value='out';
+  $('bfCAmt').value='';
+  $('bfmsg').textContent='';
+  $('bfSheet').hidden=false;
+};
+$('bfCancel').onclick=()=>{$('bfSheet').hidden=true};
+$('bfSheet').onclick=e=>{if(e.target===$('bfSheet'))$('bfSheet').hidden=true};
+$('bfOk').onclick=()=>{
+  if(!SEL_DAY)return;
+  const cNote=$('bfCNote').value.trim();
+  const cKind=$('bfCKind').value;
+  const cAmt=parseFloat($('bfCAmt').value);
+  if(cNote&&(isNaN(cAmt)||cAmt<=0)){
+    return void($('bfmsg').textContent='请填写自定义项目的金额。');
+  }
+  let n=0;
+  $('bfRows').querySelectorAll('.it').forEach(r=>{
+    const it=itemOf(r.dataset.id),amt=parseFloat(r.querySelector('.a').value);
+    if(!it||isNaN(amt)||amt<=0)return;
+    S.recs.push({
+      id:uid(),
+      itemId:it.id,
+      name:it.name,
+      kind:it.kind,
+      amt:amt,
+      note:((r.querySelector('.n')||{}).value||'').trim(),
+      scope:'day',
+      ym:SEL_DAY.slice(0,7),
+      date:SEL_DAY
+    });
+    n++;
+  });
+  if(!isNaN(cAmt)&&cAmt>0){
+    S.recs.push({
+      id:uid(),
+      itemId:'',
+      name:cNote||(cKind==='in'?'自定义收入':'自定义支出'),
+      kind:cKind,
+      amt:cAmt,
+      note:'',
+      scope:'day',
+      ym:SEL_DAY.slice(0,7),
+      date:SEL_DAY
+    });
+    n++;
+  }
+  if(!n)return void($('bfmsg').textContent='请至少填一个金额。');
+  save();
+  $('bfSheet').hidden=true;
+  render();
+};
 
 // 切换历史界面
 $('openHist').onclick=()=>{
