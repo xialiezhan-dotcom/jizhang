@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>记账</title>
-<meta name="claude:search" content="一个简洁的手机记账页面，给外卖众包骑手用。最上面是账本，显示所选日期范围的收入减支出；下面是项目，一个按钮批量记账；顶部右侧进入独立日历历史界面并支持补记；最底部折叠的设置里管理每月固定项目和备份。">
+<meta name="claude:search" content="一个简洁的手机记账页面，给外卖众包骑手用。最上面是币安行情风格的账本走势图，支持日K、周K、月K、年K；下面是项目，一个按钮批量记账；顶部右侧进入独立日历历史界面并支持补记；最底部折叠的设置里管理每月固定项目和备份。">
 <style>
-:root{--bg:#eef1f5;--card:#fff;--ink:#16233a;--sub:#5d6b82;--line:#dbe1ea;--accent:#f2a900;--aink:#2a1d00;--good:#15803d;--bad:#dc2626;--cal-hi:#e6eef8;--cal-ink:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a28;--card:#1b2538;--ink:#e8edf6;--sub:#9aa7bd;--line:#2c3850;--accent:#f2b72a;--good:#4ade80;--bad:#f87171;--cal-hi:#223047;--cal-ink:#60a5fa;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121a28;--card:#1b2538;--ink:#e8edf6;--sub:#9aa7bd;--line:#2c3850;--accent:#f2b72a;--good:#4ade80;--bad:#f87171;--cal-hi:#223047;--cal-ink:#60a5fa;color-scheme:dark}
+:root{--bg:#eef1f5;--card:#fff;--ink:#16233a;--sub:#5d6b82;--line:#dbe1ea;--accent:#f2a900;--aink:#2a1d00;--good:#0ecb81;--bad:#f6465d;--good-txt:#0e9f68;--bad-txt:#e0314b;--cal-hi:#e6eef8;--cal-ink:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a28;--card:#1b2538;--ink:#e8edf6;--sub:#9aa7bd;--line:#2c3850;--accent:#f2b72a;--good:#0ecb81;--bad:#f6465d;--good-txt:#2ebd85;--bad-txt:#f6465d;--cal-hi:#223047;--cal-ink:#60a5fa;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a28;--card:#1b2538;--ink:#e8edf6;--sub:#9aa7bd;--line:#2c3850;--accent:#f2b72a;--good:#0ecb81;--bad:#f6465d;--good-txt:#2ebd85;--bad-txt:#f6465d;--cal-hi:#223047;--cal-ink:#60a5fa;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;line-height:1.5}
-main{max-width:480px;margin:0 auto;padding:16px 16px 48px}
+main{max-width:480px;margin:0 auto;padding:14px 14px 48px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .ttl{flex:1;min-width:0;font-size:22px;font-weight:700;border:0;background:transparent;padding:4px 0;margin:0;color:var(--ink)}
 .hbtn{font-size:14px;padding:6px 12px;color:var(--sub);flex:none}
@@ -21,13 +21,37 @@ h2{font-size:16px;margin:0}h3{font-size:14px;margin:16px 0 4px;color:var(--sub);
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .hacts{display:flex;align-items:center;gap:6px;flex:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.kcard{padding:14px 12px 12px}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 input,select{font:inherit;width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
-.hl{font-size:14px;color:var(--sub)}
-.chips{display:flex;gap:8px;margin:8px 0 10px}.chips button{padding:5px 14px;font-size:14px}.chips .on{background:var(--accent);color:var(--aink);border-color:var(--accent);font-weight:700}
-.big{font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1.15;margin:0;font-variant-numeric:tabular-nums}
-.pos{color:var(--good)!important}.neg{color:var(--bad)!important}
+.hl{font-size:12px;color:var(--sub)}
+.pos{color:var(--good-txt)!important}.neg{color:var(--bad-txt)!important}
+
+/* 股票 K 线风格主账本 */
+.ktop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.kmain{min-width:0;flex:1}
+.kprice{font-size:32px;font-weight:700;letter-spacing:-0.8px;line-height:1.15;margin:2px 0 4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ksub{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.kstats{display:grid;grid-template-columns:repeat(2,minmax(66px,auto));gap:6px 12px;text-align:right;font-variant-numeric:tabular-nums;flex:none;padding-top:2px}
+.kstats span{display:block;font-size:11px;color:var(--sub);line-height:1.2}
+.kstats b{display:block;font-size:12px;font-weight:600;line-height:1.35}
+.kbar{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:10px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ktabs{display:flex;align-items:center;gap:4px}
+.ktabs button{border:0;background:transparent;padding:4px 10px;font-size:12px;color:var(--sub);border-radius:6px}
+.ktabs button.on{background:var(--bg);color:var(--ink);font-weight:700}
+.kunit{font-size:11px;color:var(--sub)}
+.ktip{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--sub);min-height:18px;margin-bottom:2px;font-variant-numeric:tabular-nums}
+.ktip .ma{color:var(--accent);font-weight:600}
+.kwrap{position:relative;width:100%}
+#kcv{display:block;width:100%;height:226px;touch-action:pan-y;cursor:crosshair}
+.kpstrip{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.kpitem{border:0;background:transparent;padding:4px 2px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-variant-numeric:tabular-nums}
+.kpitem.on{background:var(--bg)}
+.kpitem span{font-size:11px;color:var(--sub)}
+.kpitem b{font-size:12px;font-weight:700}
+
+/* 项目与列表 */
 .rw{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
 .rw .t{flex:1;min-width:0;overflow-wrap:anywhere}.rw small{display:block;color:var(--sub);font-size:13px}
 .rw b{font-variant-numeric:tabular-nums}
@@ -38,7 +62,7 @@ input,select{font:inherit;width:100%;padding:9px 10px;border-radius:10px;border:
 .it .ln.one{grid-template-columns:70px 100px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .go{background:var(--accent);color:var(--aink);border-color:var(--accent);font-weight:700;width:100%;padding:11px;margin-top:8px}
-.ghost{padding:4px 9px;font-size:13px;color:var(--sub);white-space:nowrap}.warn{color:var(--bad);border-color:var(--bad)}
+.ghost{padding:4px 9px;font-size:13px;color:var(--sub);white-space:nowrap}.warn{color:var(--bad-txt);border-color:var(--bad-txt)}
 .bfbtn{color:var(--cal-ink);border-color:var(--cal-ink)}
 em{font-style:normal;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;white-space:nowrap}
 .chk{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}.chk input{width:auto}
@@ -52,8 +76,6 @@ textarea{font:inherit;font-size:12px;width:100%;height:70px;padding:8px;border-r
 .sp{display:flex;gap:8px}.sp button{flex:1}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .sheetbox{background:var(--card);width:100%;max-width:480px;max-height:86vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px))}
-.rg{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:16px 0 8px;text-align:center;color:var(--sub)}
-.rg input{text-align:center}
 .bffold{border:1px solid var(--line);border-radius:10px;padding:2px 12px;margin-bottom:10px;background:var(--bg)}
 .bffold summary{font-size:14px;padding:8px 0}
 .bffold input{background:var(--card)}
@@ -90,11 +112,34 @@ textarea{font:inherit;font-size:12px;width:100%;height:70px;padding:8px;border-r
     <button class="hbtn" id="openHist">历史</button>
   </div>
 
-  <div class="card">
-    <div class="hl" id="today"></div>
-    <div class="chips" id="chips"><button data-m="month">本月</button><button data-m="d30">30天</button><button data-m="custom">自定义</button></div>
-    <div class="hl" id="hl"></div>
-    <div class="big" id="net">¥0</div>
+  <div class="card kcard">
+    <div class="ktop">
+      <div class="kmain">
+        <div class="hl" id="hl">累计总结余</div>
+        <div class="kprice" id="net">¥0</div>
+        <div class="ksub" id="ksub"></div>
+      </div>
+      <div class="kstats">
+        <div><span id="kInLab">今日收入</span><b class="pos" id="kIn">¥0</b></div>
+        <div><span id="kOutLab">今日支出</span><b class="neg" id="kOut">¥0</b></div>
+        <div><span id="kNetLab">今日结余</span><b id="kNet">¥0</b></div>
+        <div><span id="kVolLab">今日流水</span><b id="kVol">¥0</b></div>
+      </div>
+    </div>
+
+    <div class="kbar">
+      <div class="ktabs" id="ktabs">
+        <button data-tf="day">日K</button>
+        <button data-tf="week">周K</button>
+        <button data-tf="month">月K</button>
+        <button data-tf="year">年K</button>
+      </div>
+      <span class="kunit" id="kunit">1天 / 根</span>
+    </div>
+
+    <div class="ktip" id="ktip"></div>
+    <div class="kwrap"><canvas id="kcv"></canvas></div>
+    <div class="kpstrip" id="kpstrip"></div>
   </div>
 
   <div class="card">
@@ -165,15 +210,6 @@ textarea{font:inherit;font-size:12px;width:100%;height:70px;padding:8px;border-r
 </div>
 </main>
 
-<div class="mask" id="sheet" hidden>
-  <div class="sheetbox" role="dialog" aria-label="选择日期">
-    <h2 style="text-align:center">选择日期</h2>
-    <div class="rg"><input type="date" id="cf" aria-label="开始日期"><span>—</span><input type="date" id="ct" aria-label="结束日期"></div>
-    <p class="note" id="pmsg"></p>
-    <div class="g2" style="margin-top:12px"><button id="cc">取消</button><button class="go" id="cok" style="margin-top:0">确认</button></div>
-  </div>
-</div>
-
 <div class="mask" id="bfSheet" hidden>
   <div class="sheetbox" role="dialog" aria-label="补记">
     <h2 id="bfTitle" style="text-align:center;margin-bottom:10px">补记</h2>
@@ -200,11 +236,14 @@ const pad=n=>n<10?'0'+n:''+n;
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>fmtD(new Date());
 const addDays=(s,k)=>{const p=s.split('-').map(Number);return fmtD(new Date(p[0],p[1]-1,p[2]+k))};
+const weekStart=s=>{const p=s.split('-').map(Number);const d=new Date(p[0],p[1]-1,p[2]);const dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow);return fmtD(d)};
 const shift=(ym,k)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-1+k,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const lastDay=ym=>new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
 const money=n=>'¥'+Number(n).toLocaleString('zh-CN',{maximumFractionDigits:2});
+const smoney=n=>(n>0?'+':n<0?'-':'')+money(Math.abs(n));
 const sgn=(n,k)=>(k==='in'?'+':'-')+money(n);
 const shortN=n=>{const v=rd(n);return Number.isInteger(v)?''+v:v.toFixed(1)};
+const axisN=n=>{const a=Math.abs(n);if(a>=10000)return (n<0?'-':'')+(a/10000).toFixed(1)+'万';return ''+Math.round(n)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const rd=a=>Math.round(a*100)/100;
@@ -238,11 +277,11 @@ const save=()=>{try{localStorage.setItem('rider-ledger-v4',JSON.stringify(S))}ca
 const say=t=>{$('msg').textContent=t};
 
 const monthV=ym=>({from:ym+'-01',to:ym+'-'+pad(lastDay(ym))});
-let V=monthV(tm()),MODE='month';
+let TF='day',DAY_SPAN=30;
 let HIST_YM=tm(),SEL_DAY=null,CAL_MODE='both';
+let K_DATA=[],K_IDX=null,K_META=null;
 
-const monthOf=()=>{const m=V.from.slice(0,7);return V.from===m+'-01'&&V.to===m+'-'+pad(lastDay(m))?m:null};
-const base=()=>monthOf()||tm();
+const base=()=>tm();
 const itemOf=id=>S.items.find(i=>i.id===id);
 const nameOf=r=>{const i=itemOf(r.itemId);return i?i.name:r.name};
 const amtFor=(it,m)=>{let a=0;(it.hist||[]).forEach(x=>{if(x.from<=m)a=+x.amt});return a};
@@ -264,14 +303,397 @@ const confirmBtn=(label,fn,aria)=>{
   return b;
 };
 
-function renderBook(){
-  const es=entriesFor(V.from,V.to,true);
-  const net=rd(sum(es.filter(e=>e.kind==='in').map(e=>e.amt))-sum(es.filter(e=>e.kind==='out').map(e=>e.amt)));
-  $('today').textContent=today();
-  $('chips').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));
-  $('hl').textContent=MODE==='month'?'本月账本':MODE==='d30'?'近 30 天账本':V.from+' 至 '+V.to+' 账本';
-  const n=$('net');n.textContent=(net<0?'-':'')+money(Math.abs(net));n.className='big '+(net>0?'pos':net<0?'neg':'');
+function netOfRange(a,b){
+  const es=entriesFor(a,b,true);
+  return rd(sum(es.filter(e=>e.kind==='in').map(e=>e.amt))-sum(es.filter(e=>e.kind==='out').map(e=>e.amt)));
 }
+
+// 按股票 K 线周期生成数据：1根K线 = 1天 / 1周 / 1月 / 1年 的全部收支
+function buildCandles(tf){
+  const td=today();
+  const allEs=entriesFor('0000-01-01',td,true);
+  const buckets=[];
+
+  if(tf==='day'){
+    for(let i=DAY_SPAN-1;i>=0;i--){
+      const d=addDays(td,-i);
+      buckets.push({key:d,axis:d.slice(5),full:d,short:i===0?'今日':d.slice(5),in:0,out:0});
+    }
+  }else if(tf==='week'){
+    const curW=weekStart(td);
+    for(let i=15;i>=0;i--){
+      const ws=addDays(curW,-i*7);
+      const we=addDays(ws,6);
+      buckets.push({key:ws,axis:ws.slice(5),full:ws.slice(5)+'~'+we.slice(5),short:i===0?'本周':ws.slice(5)+'周',in:0,out:0});
+    }
+  }else if(tf==='month'){
+    const curM=tm();
+    for(let i=11;i>=0;i--){
+      const ym=shift(curM,-i);
+      buckets.push({key:ym,axis:ym.slice(2),full:ym,short:i===0?'本月':(+ym.slice(5,7))+'月',in:0,out:0});
+    }
+  }else{
+    const curY=+td.slice(0,4);
+    let minY=curY-4;
+    allEs.forEach(e=>{const y=+e.d.slice(0,4);if(y>2000&&y<minY)minY=y});
+    for(let y=minY;y<=curY;y++){
+      const ys=''+y;
+      buckets.push({key:ys,axis:ys,full:ys+'年',short:y===curY?'本年':ys+'年',in:0,out:0});
+    }
+  }
+
+  const firstKey=buckets[0].key;
+  const bMap={};
+  buckets.forEach(b=>{bMap[b.key]=b});
+
+  let prior=0;
+  allEs.forEach(e=>{
+    const k=tf==='day'?e.d:tf==='week'?weekStart(e.d):tf==='month'?e.d.slice(0,7):e.d.slice(0,4);
+    if(k<firstKey){
+      prior+=(e.kind==='in'?e.amt:-e.amt);
+    }else if(bMap[k]){
+      bMap[k][e.kind]+=e.amt;
+    }
+  });
+
+  let run=rd(prior);
+  const list=buckets.map(b=>{
+    const open=run;
+    const dIn=rd(b.in),dOut=rd(b.out);
+    const net=rd(dIn-dOut);
+    const close=rd(open+net);
+    const high=rd(open+dIn);
+    const low=rd(open-dOut);
+    const vol=rd(dIn+dOut);
+    run=close;
+    return {key:b.key,axis:b.axis,full:b.full,short:b.short,open,high,low,close,dIn,dOut,net,vol};
+  });
+
+  for(let i=0;i<list.length;i++){
+    const s=Math.max(0,i-4);
+    let acc=0;
+    for(let j=s;j<=i;j++)acc+=list[j].close;
+    list[i].ma=rd(acc/(i-s+1));
+  }
+  return list;
+}
+
+function updateHeaderAndTip(){
+  if(!K_DATA.length)return;
+  const idx=(K_IDX!=null&&K_DATA[K_IDX])?K_IDX:K_DATA.length-1;
+  const pt=K_DATA[idx];
+  const isSel=K_IDX!=null;
+
+  const tfName={day:'日K',week:'周K',month:'月K',year:'年K'}[TF];
+  $('hl').textContent=(isSel?pt.full+' 累计结余':'累计总结余')+' · '+tfName;
+
+  const n=$('net');
+  n.textContent=smoney(pt.close);
+  n.className='kprice '+(pt.close>0?'pos':pt.close<0?'neg':'');
+
+  const sub=$('ksub');sub.innerHTML='';
+  sub.append(pt.short+'净结余 ');
+  sub.append(h('b',{class:pt.net>0?'pos':pt.net<0?'neg':'',textContent:smoney(pt.net)}));
+  if(pt.dIn>0){
+    const pct=rd((pt.net/pt.dIn)*100);
+    sub.append(h('span',{class:pct>=0?'pos':'neg',textContent:'('+(pct>=0?'+':'')+pct.toFixed(1)+'%)'}));
+  }
+
+  $('kInLab').textContent=pt.short+'收入';
+  $('kOutLab').textContent=pt.short+'支出';
+  $('kNetLab').textContent=pt.short+'结余';
+  $('kVolLab').textContent=pt.short+'流水';
+
+  $('kIn').textContent='+'+money(pt.dIn);
+  $('kOut').textContent='-'+money(pt.dOut);
+  const kn=$('kNet');
+  kn.textContent=smoney(pt.net);
+  kn.className=pt.net>0?'pos':pt.net<0?'neg':'';
+  $('kVol').textContent=money(pt.vol);
+
+  const tip=$('ktip');tip.innerHTML='';
+  tip.append(
+    h('span',{},pt.full+'  开'+shortN(pt.open)+' 高'+shortN(pt.high)+' 低'+shortN(pt.low)+' 收'+shortN(pt.close)),
+    h('span',{class:'ma'},isSel?'点此返回最新 ✕':'MA(5): '+shortN(pt.ma))
+  );
+}
+
+function drawKChart(){
+  const cv=$('kcv');
+  if(!cv)return;
+  const w=cv.clientWidth||320,hh=226;
+  const dpr=Math.min(window.devicePixelRatio||1,3);
+  cv.width=Math.round(w*dpr);
+  cv.height=Math.round(hh*dpr);
+  const ctx=cv.getContext('2d');
+  ctx.scale(dpr,dpr);
+
+  const cs=getComputedStyle(document.documentElement);
+  const cGood=cs.getPropertyValue('--good').trim()||'#0ecb81';
+  const cBad=cs.getPropertyValue('--bad').trim()||'#f6465d';
+  const cAccent=cs.getPropertyValue('--accent').trim()||'#f2a900';
+  const cSub=cs.getPropertyValue('--sub').trim()||'#5d6b82';
+  const cLine=cs.getPropertyValue('--line').trim()||'#dbe1ea';
+  const cCard=cs.getPropertyValue('--card').trim()||'#ffffff';
+  const cInk=cs.getPropertyValue('--ink').trim()||'#16233a';
+
+  ctx.clearRect(0,0,w,hh);
+  if(!K_DATA.length)return;
+
+  const padL=4,padR=54,padT=10,mainH=146,volTop=164,volH=42,axisY=210;
+  const plotW=Math.max(40,w-padL-padR);
+  const n=K_DATA.length;
+  const step=plotW/n;
+  K_META={padL,plotW,step,n};
+
+  let minV=Infinity,maxV=-Infinity,maxIdx=0,minIdx=0,maxVol=0;
+  K_DATA.forEach((p,i)=>{
+    const hi=Math.max(p.high,p.ma);
+    const lo=Math.min(p.low,p.ma);
+    if(hi>maxV){maxV=hi;maxIdx=i}
+    if(lo<minV){minV=lo;minIdx=i}
+    if(p.vol>maxVol)maxVol=p.vol;
+  });
+  if(maxV===minV){maxV+=50;minV-=50}
+  const span=maxV-minV;
+  maxV+=span*0.14;
+  minV-=span*0.14;
+  const yOf=v=>padT+mainH*(1-(v-minV)/(maxV-minV));
+
+  // 背景网格线与右侧刻度
+  ctx.font='10px system-ui,-apple-system,sans-serif';
+  ctx.textBaseline='middle';
+  for(let g=0;g<=3;g++){
+    const ratio=g/3;
+    const y=Math.round(padT+mainH*ratio)+0.5;
+    const val=maxV-(maxV-minV)*ratio;
+    ctx.strokeStyle=cLine;
+    ctx.lineWidth=1;
+    ctx.setLineDash([2,3]);
+    ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+plotW,y);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=cSub;
+    ctx.textAlign='left';
+    ctx.fillText(axisN(val),padL+plotW+6,y);
+  }
+
+  // 主副图分割线与 VOL 标签
+  ctx.strokeStyle=cLine;
+  ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(padL,volTop-4);ctx.lineTo(padL+plotW,volTop-4);ctx.stroke();
+  ctx.fillStyle=cSub;
+  ctx.textAlign='left';
+  ctx.fillText('VOL',padL+2,volTop+6);
+
+  // 0 轴参考线
+  if(minV<0&&maxV>0){
+    const y0=Math.round(yOf(0))+0.5;
+    ctx.strokeStyle=cSub;
+    ctx.globalAlpha=0.3;
+    ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(padL,y0);ctx.lineTo(padL+plotW,y0);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha=1;
+  }
+
+  // K 线柱 + 副图流水柱
+  const bw=Math.max(3,Math.min(22,step*0.62));
+  K_DATA.forEach((p,i)=>{
+    const cx=padL+step*(i+0.5);
+    const up=p.net>0||(p.net===0&&p.close>=0);
+    const col=p.net>0?cGood:p.net<0?cBad:cSub;
+
+    // 上下影线
+    ctx.strokeStyle=col;
+    ctx.lineWidth=1.2;
+    ctx.beginPath();
+    ctx.moveTo(cx,yOf(p.high));
+    ctx.lineTo(cx,yOf(p.low));
+    ctx.stroke();
+
+    // K 线实体
+    const y1=yOf(p.open),y2=yOf(p.close);
+    const top=Math.min(y1,y2);
+    const bh=Math.max(2,Math.abs(y2-y1));
+    ctx.fillStyle=col;
+    ctx.fillRect(cx-bw/2,top,bw,bh);
+
+    // 副图 VOL 流水柱
+    if(maxVol>0&&p.vol>0){
+      const vh=Math.max(2,(p.vol/maxVol)*(volH-10));
+      ctx.fillStyle=up?cGood:cBad;
+      ctx.fillRect(cx-bw/2,volTop+volH-vh,bw,vh);
+    }else{
+      ctx.fillStyle=cLine;
+      ctx.fillRect(cx-bw/2,volTop+volH-1.5,bw,1.5);
+    }
+  });
+
+  // MA(5) 均线
+  ctx.strokeStyle=cAccent;
+  ctx.lineWidth=1.4;
+  ctx.beginPath();
+  K_DATA.forEach((p,i)=>{
+    const cx=padL+step*(i+0.5),cy=yOf(p.ma);
+    if(i===0)ctx.moveTo(cx,cy);else ctx.lineTo(cx,cy);
+  });
+  ctx.stroke();
+
+  // 最高/最低点价格标注
+  const drawCallout=(idx,val,isTop)=>{
+    const cx=padL+step*(idx+0.5),cy=yOf(val);
+    const txt=shortN(val);
+    ctx.font='600 10px system-ui,-apple-system,sans-serif';
+    const goLeft=cx>padL+plotW*0.65;
+    ctx.strokeStyle=cInk;
+    ctx.lineWidth=0.8;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+(goLeft?-10:10),cy+(isTop?-4:4));
+    ctx.stroke();
+    ctx.fillStyle=cInk;
+    ctx.textAlign=goLeft?'right':'left';
+    ctx.textBaseline='middle';
+    ctx.fillText(txt,cx+(goLeft?-12:12),cy+(isTop?-4:4));
+  };
+  if(K_DATA.some(p=>p.vol>0)){
+    drawCallout(maxIdx,K_DATA[maxIdx].high,true);
+    if(minIdx!==maxIdx)drawCallout(minIdx,K_DATA[minIdx].low,false);
+  }
+
+  // 底部日期刻度
+  ctx.fillStyle=cSub;
+  ctx.font='10px system-ui,-apple-system,sans-serif';
+  ctx.textBaseline='top';
+  ctx.textAlign='left';
+  ctx.fillText(K_DATA[0].axis,padL+2,axisY+2);
+  if(n>2){
+    const mid=Math.floor(n/2);
+    ctx.textAlign='center';
+    ctx.fillText(K_DATA[mid].axis,padL+step*(mid+0.5),axisY+2);
+  }
+  if(n>1){
+    ctx.textAlign='right';
+    ctx.fillText(K_DATA[n-1].axis,padL+plotW-2,axisY+2);
+  }
+
+  // 当前数值水平虚线 + 右侧高亮标签
+  const actIdx=(K_IDX!=null&&K_DATA[K_IDX])?K_IDX:n-1;
+  const actPt=K_DATA[actIdx];
+  const actY=Math.max(padT+6,Math.min(padT+mainH-6,yOf(actPt.close)));
+  const actCol=actPt.close>0?cGood:actPt.close<0?cBad:cSub;
+
+  if(K_IDX!=null){
+    const actX=padL+step*(actIdx+0.5);
+    ctx.strokeStyle=cInk;
+    ctx.globalAlpha=0.45;
+    ctx.lineWidth=1;
+    ctx.setLineDash([3,3]);
+    ctx.beginPath();
+    ctx.moveTo(actX,padT);ctx.lineTo(actX,volTop+volH);
+    ctx.moveTo(padL,actY);ctx.lineTo(padL+plotW,actY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha=1;
+
+    const dStr=actPt.full;
+    const dw=ctx.measureText(dStr).width+10;
+    const bx=Math.max(padL,Math.min(padL+plotW-dw,actX-dw/2));
+    ctx.fillStyle=cInk;
+    ctx.fillRect(bx,axisY,dw,15);
+    ctx.fillStyle=cCard;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(dStr,bx+dw/2,axisY+7.5);
+  }else{
+    ctx.strokeStyle=actCol;
+    ctx.globalAlpha=0.55;
+    ctx.lineWidth=1;
+    ctx.setLineDash([2,2]);
+    ctx.beginPath();ctx.moveTo(padL,actY);ctx.lineTo(padL+plotW,actY);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha=1;
+  }
+
+  ctx.fillStyle=actCol;
+  ctx.fillRect(padL+plotW+2,actY-8,padR-4,16);
+  ctx.fillStyle='#ffffff';
+  ctx.font='700 10px system-ui,-apple-system,sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText(axisN(actPt.close),padL+plotW+2+(padR-4)/2,actY);
+}
+
+function renderBook(){
+  const td=today(),yr=td.slice(0,4);
+  const unitMap={day:'1天 / 根',week:'1周 / 根',month:'1月 / 根',year:'1年 / 根'};
+  $('kunit').textContent=unitMap[TF]||'';
+  $('ktabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tf===TF));
+
+  K_DATA=buildCandles(TF);
+  if(K_IDX!=null&&K_IDX>=K_DATA.length)K_IDX=null;
+
+  // 底部 5 周期汇总对比条（点哪一档自动切到对应的 K 线周期并锁定当期K线）
+  const periods=[
+    {id:'today',lab:'今日',a:td,b:td,tf:'day',span:30},
+    {id:'d7',lab:'7天',a:addDays(td,-6),b:td,tf:'day',span:7},
+    {id:'d30',lab:'30天',a:addDays(td,-29),b:td,tf:'day',span:30},
+    {id:'month',lab:'本月',a:tm()+'-01',b:td,tf:'month',span:30},
+    {id:'year',lab:'本年',a:yr+'-01-01',b:td,tf:'year',span:30}
+  ];
+  const strip=$('kpstrip');strip.innerHTML='';
+  periods.forEach(p=>{
+    const v=netOfRange(p.a,p.b);
+    const isOn=(p.id==='today'&&TF==='day'&&DAY_SPAN===30)||(p.id==='d7'&&TF==='day'&&DAY_SPAN===7)||(p.id==='month'&&TF==='month')||(p.id==='year'&&TF==='year');
+    const btn=h('button',{
+      class:'kpitem'+(isOn?' on':''),
+      on:{click:()=>{
+        TF=p.tf;
+        DAY_SPAN=p.span;
+        K_IDX=null;
+        renderBook();
+      }}
+    },
+      h('span',{textContent:p.lab}),
+      h('b',{class:v>0?'pos':v<0?'neg':'',textContent:(v>0?'+':v<0?'-':'')+'¥'+shortN(Math.abs(v))})
+    );
+    strip.append(btn);
+  });
+
+  updateHeaderAndTip();
+  drawKChart();
+}
+
+// K线图触摸/鼠标交互
+(function(){
+  const cv=$('kcv');
+  const pickAt=clientX=>{
+    if(!K_META||!K_DATA.length)return;
+    const rect=cv.getBoundingClientRect();
+    const x=clientX-rect.left;
+    let idx=Math.floor((x-K_META.padL)/K_META.step);
+    idx=Math.max(0,Math.min(K_DATA.length-1,idx));
+    if(K_IDX!==idx){
+      K_IDX=idx;
+      updateHeaderAndTip();
+      drawKChart();
+    }
+  };
+  cv.addEventListener('pointerdown',e=>pickAt(e.clientX));
+  cv.addEventListener('pointermove',e=>{if(e.buttons>0||e.pointerType==='mouse')pickAt(e.clientX)});
+  cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&K_IDX!=null){K_IDX=null;updateHeaderAndTip();drawKChart()}});
+  $('ktip').onclick=()=>{if(K_IDX!=null){K_IDX=null;updateHeaderAndTip();drawKChart()}};
+  window.addEventListener('resize',()=>{if(!$('v-home').hidden)drawKChart()});
+})();
+
+$('ktabs').onclick=e=>{
+  const tf=e.target.dataset&&e.target.dataset.tf;
+  if(!tf)return;
+  TF=tf;
+  if(tf==='day')DAY_SPAN=30;
+  K_IDX=null;
+  renderBook();
+};
 
 function renderCal(){
   const y=+HIST_YM.slice(0,4),m=+HIST_YM.slice(5,7);
@@ -478,20 +900,6 @@ $('goToday').onclick=()=>{HIST_YM=tm();SEL_DAY=null;renderHistView()};
 $('clearDay').onclick=()=>{SEL_DAY=null;renderHistView()};
 $('seg').onclick=e=>{const m=e.target.dataset&&e.target.dataset.cm;if(!m)return;CAL_MODE=m;renderCal()};
 
-// 选择日期范围（首页账本）
-$('chips').onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;
-  if(m==='month'){V=monthV(tm());MODE='month';render()}
-  else if(m==='d30'){V={from:addDays(today(),-29),to:today()};MODE='d30';render()}
-  else{$('cf').value=V.from;$('ct').value=V.to;$('pmsg').textContent='';$('sheet').hidden=false}};
-$('cc').onclick=()=>{$('sheet').hidden=true};
-$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').hidden=true};
-$('cok').onclick=()=>{
-  const f=$('cf').value,t=$('ct').value;
-  if(!f||!t)return void($('pmsg').textContent='请选开始和结束日期。');
-  if(f>t)return void($('pmsg').textContent='开始日期不能比结束日期晚。');
-  V={from:f,to:t};MODE='custom';$('sheet').hidden=true;render();
-};
-
 // 添加项目
 $('plus').onclick=()=>{$('addbox').hidden=!$('addbox').hidden;if(!$('addbox').hidden)$('in_n').focus()};
 $('in_f').onchange=()=>{const f=$('in_f').checked;$('in_a').hidden=!f;$('nwrap').hidden=f};
@@ -518,7 +926,7 @@ $('go').onclick=()=>{
   });
   if(!n)return say('请至少填一个金额。');
   save();
-  if(v<V.from||v>V.to){V=monthV(v.slice(0,7));MODE='custom'}
+  K_IDX=null;
   $('rows').querySelectorAll('.it').forEach(r=>{r.querySelector('.a').value='';const x=r.querySelector('.n');if(x)x.value=''});
   say('已记 '+n+' 笔');render();
 };
@@ -538,6 +946,5 @@ $('im').onclick=()=>{
 render();
 })();
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2365790d3b2e469e9234691978d2ee2b"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
