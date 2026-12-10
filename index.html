@@ -21,7 +21,7 @@ h2{font-size:16px;margin:0}h3{font-size:14px;margin:16px 0 4px;color:var(--sub);
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .hacts{display:flex;align-items:center;gap:6px;flex:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-.kcard{padding:14px 12px 12px}
+.kcard{padding:14px 12px 12px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 input,select{font:inherit;width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
@@ -44,7 +44,7 @@ input,select{font:inherit;width:100%;padding:9px 10px;border-radius:10px;border:
 .ktip{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--sub);min-height:18px;margin-bottom:2px;font-variant-numeric:tabular-nums}
 .ktip .ma{color:var(--accent);font-weight:600}
 .kwrap{position:relative;width:100%}
-#kcv{display:block;width:100%;height:226px;touch-action:pan-y;cursor:crosshair}
+#kcv{display:block;width:100%;height:226px;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .kpstrip{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .kpitem{border:0;background:transparent;padding:4px 2px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-variant-numeric:tabular-nums}
 .kpitem.on{background:var(--bg)}
@@ -561,30 +561,48 @@ function drawKChart(){
     if(minIdx!==maxIdx)drawCallout(minIdx,K_DATA[minIdx].low,false);
   }
 
+  // 计算选中日期黑框位置（若存在），避让底部静态日期刻度避免重叠
+  const actIdx=(K_IDX!=null&&K_DATA[K_IDX])?K_IDX:n-1;
+  const actPt=K_DATA[actIdx];
+  const actX=padL+step*(actIdx+0.5);
+  ctx.font='10px system-ui,-apple-system,sans-serif';
+  let selBox=null;
+  if(K_IDX!=null){
+    const dw=ctx.measureText(actPt.full).width+10;
+    const bx=Math.max(padL,Math.min(padL+plotW-dw,actX-dw/2));
+    selBox={x:bx,w:dw};
+  }
+  const hitSelBox=(x1,x2)=>selBox&&!(x2<selBox.x-4||x1>selBox.x+selBox.w+4);
+
   // 底部日期刻度
   ctx.fillStyle=cSub;
-  ctx.font='10px system-ui,-apple-system,sans-serif';
   ctx.textBaseline='top';
-  ctx.textAlign='left';
-  ctx.fillText(K_DATA[0].axis,padL+2,axisY+2);
+  const wLeft=ctx.measureText(K_DATA[0].axis).width;
+  if(!hitSelBox(padL+2,padL+2+wLeft)){
+    ctx.textAlign='left';
+    ctx.fillText(K_DATA[0].axis,padL+2,axisY+2);
+  }
   if(n>2){
     const mid=Math.floor(n/2);
-    ctx.textAlign='center';
-    ctx.fillText(K_DATA[mid].axis,padL+step*(mid+0.5),axisY+2);
+    const mx=padL+step*(mid+0.5),wm=ctx.measureText(K_DATA[mid].axis).width;
+    if(!hitSelBox(mx-wm/2,mx+wm/2)){
+      ctx.textAlign='center';
+      ctx.fillText(K_DATA[mid].axis,mx,axisY+2);
+    }
   }
   if(n>1){
-    ctx.textAlign='right';
-    ctx.fillText(K_DATA[n-1].axis,padL+plotW-2,axisY+2);
+    const wr=ctx.measureText(K_DATA[n-1].axis).width;
+    if(!hitSelBox(padL+plotW-2-wr,padL+plotW-2)){
+      ctx.textAlign='right';
+      ctx.fillText(K_DATA[n-1].axis,padL+plotW-2,axisY+2);
+    }
   }
 
   // 当前数值水平虚线 + 右侧高亮标签
-  const actIdx=(K_IDX!=null&&K_DATA[K_IDX])?K_IDX:n-1;
-  const actPt=K_DATA[actIdx];
   const actY=Math.max(padT+6,Math.min(padT+mainH-6,yOf(actPt.close)));
   const actCol=actPt.close>0?cGood:actPt.close<0?cBad:cSub;
 
-  if(K_IDX!=null){
-    const actX=padL+step*(actIdx+0.5);
+  if(K_IDX!=null&&selBox){
     ctx.strokeStyle=cInk;
     ctx.globalAlpha=0.45;
     ctx.lineWidth=1;
@@ -596,15 +614,12 @@ function drawKChart(){
     ctx.setLineDash([]);
     ctx.globalAlpha=1;
 
-    const dStr=actPt.full;
-    const dw=ctx.measureText(dStr).width+10;
-    const bx=Math.max(padL,Math.min(padL+plotW-dw,actX-dw/2));
     ctx.fillStyle=cInk;
-    ctx.fillRect(bx,axisY,dw,15);
+    ctx.fillRect(selBox.x,axisY,selBox.w,15);
     ctx.fillStyle=cCard;
     ctx.textAlign='center';
     ctx.textBaseline='middle';
-    ctx.fillText(dStr,bx+dw/2,axisY+7.5);
+    ctx.fillText(actPt.full,selBox.x+selBox.w/2,axisY+7.5);
   }else{
     ctx.strokeStyle=actCol;
     ctx.globalAlpha=0.55;
@@ -633,7 +648,7 @@ function renderBook(){
   K_DATA=buildCandles(TF);
   if(K_IDX!=null&&K_IDX>=K_DATA.length)K_IDX=null;
 
-  // 底部 5 周期汇总对比条（点哪一档自动切到对应的 K 线周期并锁定当期K线）
+  // 底部 5 周期汇总对比条
   const periods=[
     {id:'today',lab:'今日',a:td,b:td,tf:'day',span:30},
     {id:'d7',lab:'7天',a:addDays(td,-6),b:td,tf:'day',span:7},
@@ -664,9 +679,10 @@ function renderBook(){
   drawKChart();
 }
 
-// K线图触摸/鼠标交互
+// K线图触摸/鼠标交互（拦截横向滑动，放行纵向页面滚动，不触发系统复制栏）
 (function(){
   const cv=$('kcv');
+  let sx=0,sy=0,scrub=null;
   const pickAt=clientX=>{
     if(!K_META||!K_DATA.length)return;
     const rect=cv.getBoundingClientRect();
@@ -679,8 +695,26 @@ function renderBook(){
       drawKChart();
     }
   };
-  cv.addEventListener('pointerdown',e=>pickAt(e.clientX));
-  cv.addEventListener('pointermove',e=>{if(e.buttons>0||e.pointerType==='mouse')pickAt(e.clientX)});
+  cv.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1)return;
+    const t=e.touches[0];
+    sx=t.clientX;sy=t.clientY;scrub=null;
+    pickAt(t.clientX);
+  },{passive:true});
+  cv.addEventListener('touchmove',e=>{
+    if(e.touches.length!==1)return;
+    const t=e.touches[0];
+    const dx=Math.abs(t.clientX-sx),dy=Math.abs(t.clientY-sy);
+    if(scrub===null&&(dx>4||dy>4))scrub=dx>=dy;
+    if(scrub!==false){
+      e.preventDefault();
+      pickAt(t.clientX);
+    }
+  },{passive:false});
+  cv.addEventListener('touchend',()=>{scrub=null});
+  cv.addEventListener('touchcancel',()=>{scrub=null});
+  cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')pickAt(e.clientX)});
+  cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.buttons>0)pickAt(e.clientX)});
   cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&K_IDX!=null){K_IDX=null;updateHeaderAndTip();drawKChart()}});
   $('ktip').onclick=()=>{if(K_IDX!=null){K_IDX=null;updateHeaderAndTip();drawKChart()}};
   window.addEventListener('resize',()=>{if(!$('v-home').hidden)drawKChart()});
